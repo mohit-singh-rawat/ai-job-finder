@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import auth from './auth.routes.js';
+import portfolio from './portfolio.routes.js';
+import jobs from './jobs.routes.js';
+import matching from './matching.routes.js';
+import applications from './applications.routes.js';
+import sources from './sources.routes.js';
+import search from './search.routes.js';
+import ai from './ai.routes.js';
+import notifications from './notifications.routes.js';
+import dashboard from './dashboard.routes.js';
+
+const r = Router();
+r.use('/auth', auth);
+r.use('/portfolio', portfolio);
+r.use('/jobs', jobs);
+r.use('/matching', matching);
+r.use('/applications', applications);
+r.use('/sources', sources);
+r.use('/search', search);
+r.use('/ai', ai);
+r.use('/notifications', notifications);
+r.use('/dashboard', dashboard);
+export default r;

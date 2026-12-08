@@ -1,0 +1,321 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #eef2fa;
+  background: #101622;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --page: #101622;
+  --sidebar: #121a28;
+  --surface: #182232;
+  --surface-raised: #1d293a;
+  --surface-soft: #202c3e;
+  --border: #2a3749;
+  --text: #eef2fa;
+  --muted: #9aa8bb;
+  --quiet: #6f7f94;
+  --accent: #766cf2;
+  --accent-hover: #8980ff;
+  --accent-soft: rgba(118, 108, 242, 0.14);
+  --green: #39d6a0;
+  --green-soft: rgba(57, 214, 160, 0.12);
+  --yellow: #f3bb5c;
+  --red: #f07885;
+
+  --bs-body-bg: var(--page);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--border);
+  --bs-primary: var(--accent);
+  --bs-secondary-color: var(--muted);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--page);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 75% -18%, rgba(87, 89, 180, 0.12), transparent 38%),
+    var(--page);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: #a9a3ff;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #c1bdff;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+h4 {
+  margin: 0 0 1.1rem;
+  font-size: 1.45rem;
+}
+
+h6 {
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+}
+
+p {
+  margin-top: 0;
+}
+
+.text-muted {
+  color: var(--muted) !important;
+}
+
+.small {
+  font-size: 0.82rem !important;
+}
+
+.card {
+  --bs-card-bg: var(--surface);
+  --bs-card-border-color: var(--border);
+  border-radius: 15px;
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(2, 8, 18, 0.12);
+}
+
+.card-body {
+  padding: 1.15rem;
+}
+
+.btn {
+  --bs-btn-border-radius: 10px;
+  --bs-btn-font-weight: 600;
+  padding: 0.62rem 0.95rem;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-bg: #665ce0;
+  --bs-btn-active-border-color: #665ce0;
+  --bs-btn-disabled-bg: #514d9e;
+  --bs-btn-disabled-border-color: #514d9e;
+  color: #fff;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #b6b1ff;
+  --bs-btn-border-color: rgba(137, 128, 255, 0.48);
+  --bs-btn-hover-bg: var(--accent-soft);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-hover-color: #dedcff;
+  --bs-btn-active-bg: var(--accent);
+}
+
+.btn-outline-secondary,
+.btn-outline-danger,
+.btn-outline-success,
+.btn-outline-warning {
+  --bs-btn-color: var(--muted);
+  --bs-btn-border-color: var(--border);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--surface-soft);
+  --bs-btn-hover-border-color: #526179;
+}
+
+.btn-link {
+  color: #b6b1ff;
+}
+
+.form-control,
+.form-select {
+  min-height: 43px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: #131c2a;
+  color: var(--text);
+}
+
+.form-control::placeholder {
+  color: #78889d;
+  opacity: 1;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #8279ff;
+  background-color: #141e2e;
+  color: var(--text);
+  box-shadow: 0 0 0 3px rgba(118, 108, 242, 0.16);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  border-color: var(--border);
+  background-color: #192334;
+  color: var(--quiet);
+}
+
+.form-label,
+.form-check-label {
+  color: #d3dbea;
+  font-size: 0.86rem;
+  font-weight: 550;
+}
+
+.form-check-input {
+  border-color: #64728a;
+  background-color: #131c2a;
+}
+
+.form-check-input:checked {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.table {
+  --bs-table-color: #dbe3ef;
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border);
+  --bs-table-striped-color: #dbe3ef;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+  --bs-table-hover-color: #fff;
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.85rem 0.75rem;
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.table-responsive {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.nav-tabs {
+  border-color: var(--border);
+}
+
+.nav-tabs .nav-link {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link.active {
+  border-color: transparent transparent var(--accent);
+  background: transparent;
+  color: var(--text);
+}
+
+.pagination {
+  gap: 0.3rem;
+}
+
+.page-link {
+  border-color: var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.page-link:hover {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: #fff;
+}
+
+.page-item.active .page-link {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.list-group {
+  --bs-list-group-bg: var(--surface);
+  --bs-list-group-color: var(--text);
+  --bs-list-group-border-color: var(--border);
+  --bs-list-group-action-hover-bg: var(--surface-raised);
+  --bs-list-group-action-hover-color: var(--text);
+  --bs-list-group-action-active-bg: var(--surface-soft);
+  --bs-list-group-action-active-color: var(--text);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.alert {
+  border-radius: 12px;
+}
+
+.badge {
+  font-weight: 600;
+}
+
+.progress {
+  --bs-progress-bg: #2a3547;
+  border-radius: 999px;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--surface-raised);
+  --bs-dropdown-border-color: var(--border);
+  --bs-dropdown-link-color: var(--text);
+  --bs-dropdown-link-hover-bg: var(--surface-soft);
+  --bs-dropdown-link-hover-color: #fff;
+  border-radius: 12px;
+}
+
+.spinner-border {
+  color: var(--accent);
+}
+
+::selection {
+  background: rgba(118, 108, 242, 0.45);
+  color: #fff;
+}
