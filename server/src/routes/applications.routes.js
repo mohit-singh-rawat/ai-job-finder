@@ -16,7 +16,7 @@ r.get('/', ah(async (req, res) => {
   const q = { userId: req.user._id };
   if (STATUSES.includes(str(req.query.status))) q.status = req.query.status;
   const items = await Application.find(q).sort({ lastUpdatedAt: -1 })
-    .populate('jobId', 'title company location workplaceType applyUrl publishedAt').lean();
+    .populate('jobId', 'title company location locationNormalized workplaceType applyUrl publishedAt firstSeenAt').lean();
   res.json({ items: items.map(({ jobId, ...a }) => ({ ...a, job: jobId })) });
 }));
 

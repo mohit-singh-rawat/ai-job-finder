@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard/Dashboard';
 import Portfolio from './pages/Portfolio/Portfolio';
 import Profile from './pages/Profile/Profile';
 import Jobs from './pages/Jobs/Jobs';
+import InternationalJobs from './pages/Jobs/InternationalJobs';
 import JobDetails from './pages/JobDetails/JobDetails';
 import SavedJobs from './pages/SavedJobs/SavedJobs';
 import Applications from './pages/Applications/Applications';
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/jobs" element={<JobsRoute />} />
+        <Route path="/jobs/international" element={<InternationalJobs />} />
         <Route path="/jobs/:id" element={<JobDetails />} />
         <Route path="/saved-jobs" element={<SavedJobs />} />
         <Route path="/applications" element={<Applications />} />

@@ -44,7 +44,7 @@ export default function SettingsSearch() {
         <Button className="mt-2" size="sm" onClick={() => api.post('/search/run').then((r) => { say('info', r.data.message); setTimeout(load, 4000); }).catch((x) => say('danger', errMsg(x)))}>Run search now</Button>
       </Card>}
       <h6>Search providers</h6>
-      <p className="small text-muted">API credentials are read only from the server environment and are never sent to the browser. Configure JOOBLE_API_KEY, SERPAPI_API_KEY, ADZUNA_APP_ID / ADZUNA_APP_KEY, and BRIGHTDATA_API_KEY / BRIGHTDATA_SERP_ZONE in server .env. Bright Data's zone must match the zone in your account (for example, serp_api1). Remote OK and Jobicy need no credentials, but provide remote-only listings; configure a location-aware provider for on-site or hybrid searches.</p>
+      <p className="small text-muted">API credentials are read only from the server environment and are never sent to the browser. Configure OPENAI_API_KEY, JOOBLE_API_KEY, SERPAPI_API_KEY, ADZUNA_APP_ID / ADZUNA_APP_KEY, and BRIGHTDATA_API_KEY / BRIGHTDATA_SERP_ZONE in server .env. OpenAI uses web search for cited job postings; Bright Data's zone must match the zone in your account (for example, serp_api1). Remote OK and Jobicy need no credentials, but provide remote-only listings.</p>
       <Table size="sm" responsive className="mb-4"><thead><tr><th>Provider</th><th>Configuration</th><th>Enabled</th><th>Last success</th><th>Requests today</th><th>Last error</th><th /></tr></thead><tbody>
         {providers.map((provider) => <tr key={provider.type}>
           <td>{provider.name}</td>
@@ -56,7 +56,7 @@ export default function SettingsSearch() {
           <td><Button size="sm" variant="outline-secondary" disabled={!provider.configured} onClick={() => testProvider(provider.type)}>Test</Button></td>
         </tr>)}</tbody></Table>
       <h6>Company job boards</h6>
-      <p className="small text-muted">Resume uploads use the free Remote OK and Jobicy public remote-job APIs, plus any company feeds enabled here; they never call Google Search. These public feeds provide remote-only listings. For location-based on-site or hybrid jobs, configure Bright Data, Jooble, SerpApi, Adzuna, or company boards. Greenhouse, Lever, Ashby, and custom feeds are specific to each employer.</p>
+      <p className="small text-muted">Resume uploads use the free Remote OK and Jobicy public remote-job APIs, plus any company feeds enabled here; they never call Google Search. These public feeds provide remote-only listings. For location-based on-site or hybrid jobs, configure OpenAI Web Search, Bright Data, Jooble, SerpApi, Adzuna, or company boards. Greenhouse, Lever, Ashby, and custom feeds are specific to each employer.</p>
       <Form onSubmit={add} className="mb-3"><Row className="g-2">
         <Col md={2}><Form.Control required placeholder="Company" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Col>
         <Col md={2}><Form.Select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option>greenhouse</option><option>lever</option><option>ashby</option><option>custom</option></Form.Select></Col>

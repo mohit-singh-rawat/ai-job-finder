@@ -114,6 +114,19 @@ function providerErrorText(source, error) {
   return String(error?.message || 'Provider request failed').slice(0, 300);
 }
 
+export async function mapWithConcurrency(items, concurrency, callback) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (nextIndex < items.length) {
+      const index = nextIndex++;
+      results[index] = await callback(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 export async function collectProviderResults(sources, { query, filters, profile, fetchSource = fetchWithRetry } = {}) {
   return Promise.all(sources.map(async (source) => {
     try {
@@ -231,29 +244,33 @@ export async function runJobDiscovery({ user, profile, filters = {} }) {
   const deduplicated = deduplicateListings(rawJobs);
   let jobsDiscovered = 0;
   let duplicatesSkipped = 0;
-  const persisted = [];
-  for (const listing of deduplicated) {
+  const persistedResults = await mapWithConcurrency(deduplicated, 8, async (listing) => {
     if (!listing.source?.name || !listing.source?.externalId) {
       warnings.push(`${listing.title || 'A listing'} was skipped because the source ID is missing.`);
-      continue;
+      return null;
     }
     const saved = await upsertJob(listing);
-    if (!saved.id) continue;
-    if (saved.status === 'new') jobsDiscovered++;
-    if (saved.status === 'duplicate') duplicatesSkipped++;
-    const job = await Job.findById(saved.id);
-    if (job) persisted.push(job);
-  }
+    if (!saved.id) return null;
+    return {
+      id: saved.id,
+      discovered: saved.status === 'new',
+      duplicate: saved.status === 'duplicate',
+    };
+  });
+  jobsDiscovered = persistedResults.filter((result) => result?.discovered).length;
+  duplicatesSkipped = persistedResults.filter((result) => result?.duplicate).length;
+  const savedIds = persistedResults.map((result) => result?.id).filter(Boolean);
+  const persisted = savedIds.length ? await Job.find({ _id: { $in: savedIds } }) : [];
 
   const filtersBeforeScore = { ...normalizedFilters, minScore: '' };
   const { byCountry, filtered: candidates } = filterJobsByLocation(persisted, filtersBeforeScore, profile);
-  const scored = [];
-  for (const job of candidates) {
+  const scoredResults = await mapWithConcurrency(candidates, 8, async (job) => {
     const { match } = await matchJob({ user, profile, job, useAi: false });
-    if (match.excluded) continue;
+    if (match.excluded) return null;
     job.matchScore = match.matchScore;
-    scored.push({ job, match });
-  }
+    return { job, match };
+  });
+  const scored = scoredResults.filter(Boolean);
   scored.sort((a, b) => b.match.matchScore - a.match.matchScore);
   const aiCandidates = scored.filter((entry) => entry.match.matchScore >= 40)
     .slice(0, Math.min(env.AI_MAX_PER_RUN, 2));
@@ -274,8 +291,13 @@ export async function runJobDiscovery({ user, profile, filters = {} }) {
       : b.match.matchScore - a.match.matchScore);
   const providerStats = [...statsMap.values()];
   const totalFetched = collected.reduce((sum, result) => sum + result.jobs.length, 0);
-  if (totalFetched && byCountry.length === 0) warnings.push('Jobs were fetched but removed by the selected country or remote-eligibility filters.');
-  else if (totalFetched && finalResults.length === 0) warnings.push('Jobs were found, but none match the selected filters.');
+  if (totalFetched && byCountry.length === 0) {
+    warnings.push('Jobs were fetched but removed by the selected country or remote-eligibility filters.');
+  } else if (totalFetched && candidates.length === 0) {
+    warnings.push(`${byCountry.length} job(s) passed the selected country check, but none matched the remaining title, company, city/state, work-mode, salary, or experience filters.`);
+  } else if (totalFetched && finalResults.length === 0) {
+    warnings.push(`${candidates.length} job(s) matched the selected search filters, but none met the minimum match score or profile preferences.`);
+  }
   else if (!totalFetched && successfulProviders) warnings.push('Enabled providers completed successfully but returned no listings for this search.');
   if (collected.length && !successfulProviders) warnings.push('All enabled providers failed. Review their provider-specific errors below.');
 
@@ -292,6 +314,8 @@ export async function runJobDiscovery({ user, profile, filters = {} }) {
     jobsMatched: scored.length,
     totalFetched,
     totalAfterDeduplication: deduplicated.length,
+    totalAfterCountryFiltering: byCountry.length,
+    totalAfterSearchFilters: candidates.length,
     totalAfterFiltering,
     providerStats,
     warnings,
@@ -304,6 +328,7 @@ export async function runJobDiscovery({ user, profile, filters = {} }) {
     totalAfterDeduplication: deduplicated.length,
     totalAfterFiltering,
     totalAfterCountryFiltering: byCountry.length,
+    totalAfterSearchFilters: candidates.length,
     providers: providerStats,
     warnings,
     searchedAt: completedAt,

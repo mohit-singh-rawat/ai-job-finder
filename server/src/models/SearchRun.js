@@ -9,6 +9,8 @@ const s = new mongoose.Schema({
   jobsMatched: { type: Number, default: 0 }, duplicatesSkipped: { type: Number, default: 0 },
   totalFetched: { type: Number, default: 0 },
   totalAfterDeduplication: { type: Number, default: 0 },
+  totalAfterCountryFiltering: { type: Number, default: 0 },
+  totalAfterSearchFilters: { type: Number, default: 0 },
   totalAfterFiltering: { type: Number, default: 0 },
   providerStats: [mongoose.Schema.Types.Mixed],
   warnings: [String],

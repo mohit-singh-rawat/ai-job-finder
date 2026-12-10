@@ -5,7 +5,7 @@ const urls = { all: '/jobs', new: '/jobs/today', top: '/jobs/top-matches' };
 export const fetchJobs = createAsyncThunk('jobs/fetch', async ({ tab, params }, { rejectWithValue }) => {
   try {
     const clean = Object.fromEntries(Object.entries(params)
-      .filter(([, value]) => value !== '' && value != null && (!Array.isArray(value) || value.length))
+      .filter(([key, value]) => key !== 'sort' && value !== '' && value != null && (!Array.isArray(value) || value.length))
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value]));
     return (await api.get(urls[tab], { params: clean })).data;
   } catch (e) { return rejectWithValue(errMsg(e)); }

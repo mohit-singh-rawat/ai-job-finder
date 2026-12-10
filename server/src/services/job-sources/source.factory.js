@@ -1,7 +1,5 @@
 // TODO: Create job source adapters.
-import GreenhouseSource from './greenhouse.service.js';
-import LeverSource from './lever.service.js';
-import AshbySource from './ashby.service.js';
+import AtsJobsSource from './ats-jobs.service.js';
 import CustomFeedSource from './custom-feed.service.js';
 import RemoteOkSource from './remoteok.service.js';
 import JobicySource from './jobicy.service.js';
@@ -9,11 +7,12 @@ import JoobleSource from './jooble.service.js';
 import SerpApiSource from './serpapi.service.js';
 import AdzunaSource from './adzuna.service.js';
 import BrightDataSource from './brightdata.service.js';
+import OpenAIWebSearchSource from './openai-web-search.service.js';
 
 const map = {
-  greenhouse: GreenhouseSource,
-  lever: LeverSource,
-  ashby: AshbySource,
+  greenhouse: AtsJobsSource,
+  lever: AtsJobsSource,
+  ashby: AtsJobsSource,
   custom: CustomFeedSource,
   remoteok: RemoteOkSource,
   jobicy: JobicySource,
@@ -21,6 +20,7 @@ const map = {
   serpapi: SerpApiSource,
   adzuna: AdzunaSource,
   brightdata: BrightDataSource,
+  openai: OpenAIWebSearchSource,
 };
 export function createSource(src) {
   const C = map[src.type];

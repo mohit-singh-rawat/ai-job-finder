@@ -19,7 +19,12 @@ export default function Portfolio() {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState(null);
+  const [pdfPreview, setPdfPreview] = useState({ resumeId: null, url: '', error: '' });
   const fileInput = useRef(null);
+  const resume = data?.resume;
+  const pdfResumeId = resume?.mimeType === 'application/pdf' ? String(resume._id) : null;
+  const currentPdfPreview = pdfPreview.resumeId === pdfResumeId ? pdfPreview : null;
+  const pdfPreviewLoading = Boolean(pdfResumeId) && !currentPdfPreview;
 
   const load = async () => {
     setLoading(true);
@@ -41,6 +46,27 @@ export default function Portfolio() {
   };
 
   useEffect(() => { load(); }, []); // eslint-disable-line
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = '';
+    if (!pdfResumeId) return () => { active = false; };
+    api.get('/portfolio/resume/file', { responseType: 'blob' })
+      .then(({ data: file }) => {
+        if (!active) return;
+        if (!file.size) throw new Error('The saved PDF is empty.');
+        objectUrl = URL.createObjectURL(file);
+        setPdfPreview({ resumeId: pdfResumeId, url: objectUrl, error: '' });
+      })
+      .catch((error) => {
+        if (active) setPdfPreview({ resumeId: pdfResumeId, url: '', error: errMsg(error) });
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pdfResumeId]);
 
   const wrap = async (action, successMessage) => {
     setBusy(true);
@@ -82,7 +108,6 @@ export default function Portfolio() {
     }
   };
 
-  const resume = data?.resume;
   const status = resume?.analysisStatus;
   const statusVariant = status === 'analyzed' ? 'success' : status === 'failed' ? 'danger' : 'secondary';
   const statusLabel = resume ? (status || 'uploaded').replace(/^\w/, (letter) => letter.toUpperCase()) : 'No resume yet';
@@ -157,7 +182,7 @@ export default function Portfolio() {
                 </Button>
               </div>
             </Form>
-            <p className="portfolio-helper">The file is processed in memory and discarded; extracted text is not retained. Resume uploads never call Google Search. Free Remote OK and Jobicy remote-job APIs are checked alongside any company feeds you enable, and listings are scored against your profile. Use Jobs for an optional Google Search request; source links are preserved.</p>
+            <p className="portfolio-helper">PDF files are stored privately for preview and removed when replaced. DOCX files are processed in memory and discarded; extracted text is not retained. Resume uploads never call Google Search. Free Remote OK and Jobicy remote-job APIs are checked alongside any company feeds you enable, and listings are scored against your profile. Use Jobs for an optional Google Search request; source links are preserved.</p>
           </Card.Body>
         </Card>
 
@@ -199,6 +224,30 @@ export default function Portfolio() {
         </Card>
       </div>
 
+      {resume?.mimeType === 'application/pdf' && (
+        <Card className="portfolio-card portfolio-pdf-preview" id="resume-pdf-preview">
+          <Card.Body>
+            <div className="portfolio-pdf-heading">
+              <div>
+                <p className="portfolio-card-kicker">03 · PDF PREVIEW</p>
+                <h2>{resume.fileName}</h2>
+              </div>
+              {currentPdfPreview?.url && (
+                <Button as="a" href={currentPdfPreview.url} target="_blank" rel="noopener noreferrer" variant="outline-primary">
+                  Open in new tab
+                </Button>
+              )}
+            </div>
+            {pdfPreviewLoading && <div className="portfolio-pdf-loading"><Spinner animation="border" role="status" /></div>}
+            {currentPdfPreview?.error && (
+              <Alert variant="warning" className="mb-0">
+                {currentPdfPreview.error} If this resume was uploaded before PDF preview was added, upload it again to store and preview it.
+              </Alert>
+            )}
+            {currentPdfPreview?.url && <iframe className="portfolio-pdf-frame" src={currentPdfPreview.url} title={`PDF preview: ${resume.fileName}`} />}
+          </Card.Body>
+        </Card>
+      )}
     </div>
   );
 }

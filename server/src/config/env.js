@@ -11,6 +11,8 @@ const schema = z.object({
   CLIENT_URL: z.string().default('http://localhost:5173'),
   ANTHROPIC_API_KEY: z.string().optional(),
   CLAUDE_MODEL: z.string().default('claude-sonnet-5-5'),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_SEARCH_MODEL: z.string().default('gpt-4.1-mini'),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
   GEMINI_MATCH_MODEL: z.string().default('gemini-3.8-flash'),

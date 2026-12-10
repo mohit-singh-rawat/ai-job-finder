@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Form, Button, Row, Col, Alert, Card } from 'react-bootstrap';
 import api, { errMsg } from '../../services/api';
 import { csv } from '../../utils/format';
+import { ACCENT_THEMES, useTheme } from '../../context/ThemeContext';
 
 const schema = z.object({
   fullName: z.string().max(200), email: z.string().max(200), phone: z.string().max(40), location: z.string().max(200),
@@ -32,6 +33,7 @@ const toForm = (p = {}) => ({
 
 export default function Profile() {
   const { register, handleSubmit, reset } = useForm({ resolver: zodResolver(schema), defaultValues: toForm() });
+  const { accent, mode, setAccent } = useTheme();
   const [profile, setProfile] = useState(null);
   const [msg, setMsg] = useState(null);
   useEffect(() => { api.get('/portfolio').then((r) => { setProfile(r.data.profile); reset(toForm(r.data.profile || {})); }); }, [reset]);
@@ -55,6 +57,31 @@ export default function Profile() {
   return (
     <>
       <h4>Candidate profile</h4>
+      <Card className="appearance-card mb-4">
+        <Card.Body className="appearance-card-content">
+          <div className="appearance-copy">
+            <p className="appearance-eyebrow">PERSONALIZATION</p>
+            <h5>Appearance</h5>
+            <p>Choose an accent color for your workspace. Your current mode is {mode}.</p>
+          </div>
+          <div className="appearance-options" role="group" aria-label="Theme accent color">
+            {ACCENT_THEMES.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                className={`appearance-option${accent === theme.id ? ' is-selected' : ''}`}
+                style={{ '--swatch-color': theme.color }}
+                aria-label={`${theme.label} theme color`}
+                aria-pressed={accent === theme.id}
+                onClick={() => setAccent(theme.id)}
+              >
+                <span className="appearance-swatch" aria-hidden="true" />
+                <span>{theme.label}</span>
+              </button>
+            ))}
+          </div>
+        </Card.Body>
+      </Card>
       {msg && <Alert variant={msg.v}>{msg.t}</Alert>}
       {!profile && <Alert variant="info">No profile yet — upload and analyze a resume on the Portfolio page, or fill this in manually.</Alert>}
       <Form onSubmit={handleSubmit(save)}>

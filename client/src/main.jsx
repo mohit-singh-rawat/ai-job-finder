@@ -7,7 +7,12 @@ import './index.css';
 import './App.css';
 import store from './redux/store';
 import App from './App';
+import { ThemeProvider } from './context/ThemeContext';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <Provider store={store}><BrowserRouter><App /></BrowserRouter></Provider>
+  <Provider store={store}>
+    <BrowserRouter>
+      <ThemeProvider><App /></ThemeProvider>
+    </BrowserRouter>
+  </Provider>
 );

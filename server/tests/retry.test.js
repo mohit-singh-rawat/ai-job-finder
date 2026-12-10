@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { errorStatus, withRetry } from '../src/utils/text.js';
+import { safeProviderError } from '../src/services/job-sources/provider-request.js';
 
 test('reads provider status codes from serialized API errors', () => {
   assert.equal(errorStatus(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}')), 503);
@@ -26,4 +27,16 @@ test('does not retry permanent client errors', async () => {
   }, { tries: 3, base: 0 }), /bad request/);
 
   assert.equal(attempts, 1);
+});
+
+test('preserves safe provider error code and status for diagnostics', () => {
+  const error = safeProviderError('Bright Data', Object.assign(new Error('request failed'), {
+    code: 'ERR_BAD_RESPONSE',
+    response: { status: 503 },
+  }));
+
+  assert.equal(error.code, 'ERR_BAD_RESPONSE');
+  assert.equal(error.status, 503);
+  assert.equal(error.providerSafe, true);
+  assert.equal(error.message, 'Bright Data request failed (HTTP 503)');
 });

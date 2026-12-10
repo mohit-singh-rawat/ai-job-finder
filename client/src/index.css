@@ -1,4 +1,5 @@
 :root {
+  font-size: 15px;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #eef2fa;
   background: #101622;
@@ -18,7 +19,11 @@
   --quiet: #6f7f94;
   --accent: #766cf2;
   --accent-hover: #8980ff;
-  --accent-soft: rgba(118, 108, 242, 0.14);
+  --accent-rgb: 118, 108, 242;
+  --accent-soft: rgba(var(--accent-rgb), 0.14);
+  --input: #131c2a;
+  --input-focus: #141e2e;
+  --input-disabled: #192334;
   --green: #39d6a0;
   --green-soft: rgba(57, 214, 160, 0.12);
   --yellow: #f3bb5c;
@@ -49,7 +54,7 @@ body {
     radial-gradient(ellipse at 75% -18%, rgba(87, 89, 180, 0.12), transparent 38%),
     var(--page);
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -61,12 +66,12 @@ textarea {
 }
 
 a {
-  color: #a9a3ff;
+  color: var(--accent-hover);
   text-decoration: none;
 }
 
 a:hover {
-  color: #c1bdff;
+  color: var(--accent);
 }
 
 h1,
@@ -111,13 +116,13 @@ p {
 }
 
 .card-body {
-  padding: 1.15rem;
+  padding: 1rem;
 }
 
 .btn {
   --bs-btn-border-radius: 10px;
   --bs-btn-font-weight: 600;
-  padding: 0.62rem 0.95rem;
+  padding: 0.52rem 0.8rem;
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 
@@ -138,11 +143,11 @@ p {
 }
 
 .btn-outline-primary {
-  --bs-btn-color: #b6b1ff;
-  --bs-btn-border-color: rgba(137, 128, 255, 0.48);
+  --bs-btn-color: var(--accent-hover);
+  --bs-btn-border-color: rgba(var(--accent-rgb), 0.48);
   --bs-btn-hover-bg: var(--accent-soft);
   --bs-btn-hover-border-color: var(--accent);
-  --bs-btn-hover-color: #dedcff;
+  --bs-btn-hover-color: var(--text);
   --bs-btn-active-bg: var(--accent);
 }
 
@@ -158,16 +163,25 @@ p {
 }
 
 .btn-link {
-  color: #b6b1ff;
+  color: var(--accent-hover);
 }
 
 .form-control,
 .form-select {
-  min-height: 43px;
+  min-height: 36px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background-color: #131c2a;
+  border-radius: 8px;
+  background-color: var(--input);
   color: var(--text);
+  font-size: 0.82rem;
+}
+
+.form-control {
+  padding: 0.35rem 0.6rem;
+}
+
+.form-select {
+  padding: 0.35rem 2rem 0.35rem 0.6rem;
 }
 
 .form-control::placeholder {
@@ -177,23 +191,23 @@ p {
 
 .form-control:focus,
 .form-select:focus {
-  border-color: #8279ff;
-  background-color: #141e2e;
+  border-color: var(--accent);
+  background-color: var(--input-focus);
   color: var(--text);
-  box-shadow: 0 0 0 3px rgba(118, 108, 242, 0.16);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
 }
 
 .form-control:disabled,
 .form-select:disabled {
   border-color: var(--border);
-  background-color: #192334;
+  background-color: var(--input-disabled);
   color: var(--quiet);
 }
 
 .form-label,
 .form-check-label {
-  color: #d3dbea;
-  font-size: 0.86rem;
+  color: var(--text);
+  font-size: 0.8rem;
   font-weight: 550;
 }
 
@@ -316,6 +330,59 @@ p {
 }
 
 ::selection {
-  background: rgba(118, 108, 242, 0.45);
+  background: rgba(var(--accent-rgb), 0.45);
   color: #fff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f3f6fb;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f8faff;
+  --surface-soft: #edf2f8;
+  --border: #dce4ef;
+  --text: #1c293b;
+  --muted: #596a80;
+  --quiet: #7c899b;
+  --input: #ffffff;
+  --input-focus: #ffffff;
+  --input-disabled: #edf1f6;
+  --green: #14835e;
+  --green-soft: rgba(20, 131, 94, 0.1);
+  --yellow: #a16a08;
+  --red: #c34759;
+  --bs-body-bg: var(--page);
+  --bs-body-color: var(--text);
+  --bs-border-color: var(--border);
+  --bs-secondary-color: var(--muted);
+  --bs-table-color: var(--text);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--border);
+  --bs-table-striped-color: var(--text);
+  --bs-table-striped-bg: rgba(28, 41, 59, 0.035);
+  --bs-table-hover-color: var(--text);
+  --bs-table-hover-bg: rgba(var(--accent-rgb), 0.06);
+  color: var(--text);
+  background: var(--page);
+}
+
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 75% -18%, rgba(87, 100, 160, 0.08), transparent 38%),
+    var(--page);
+  color: var(--text);
+}
+
+:root[data-theme="light"] .form-control::placeholder {
+  color: #7e8ba0;
+}
+
+:root[data-theme="light"] .form-check-input {
+  border-color: #aab6c6;
+  background-color: #fff;
+}
+
+:root[data-theme="light"] .dropdown-menu {
+  --bs-dropdown-link-hover-color: var(--text);
 }

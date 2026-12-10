@@ -8,6 +8,7 @@ const definitions = [
   { type: 'jooble', name: 'Jooble', configured: Boolean(env.JOOBLE_API_KEY), keyName: 'JOOBLE_API_KEY' },
   { type: 'serpapi', name: 'SerpApi Google Jobs', configured: Boolean(env.SERPAPI_API_KEY), keyName: 'SERPAPI_API_KEY' },
   { type: 'adzuna', name: 'Adzuna', configured: Boolean(env.ADZUNA_APP_ID && env.ADZUNA_APP_KEY), keyName: 'ADZUNA_APP_ID and ADZUNA_APP_KEY' },
+  { type: 'openai', name: 'OpenAI Web Search', configured: Boolean(env.OPENAI_API_KEY), keyName: 'OPENAI_API_KEY' },
   {
     type: 'brightdata',
     name: 'Bright Data Google Jobs',

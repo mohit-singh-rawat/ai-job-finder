@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../redux/slices/authSlice';
+import careerPilotLogo from '../../assets/careerpilot-neon-rocket-logo-cropped.png';
+import { useTheme } from '../../context/ThemeContext';
 
 const icons = {
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -15,6 +17,8 @@ const icons = {
   search: 'm21 21-4.3-4.3 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z',
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   logout: 'M10 17l5-5-5-5 M15 12H3 M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6',
+  sun: 'M12 3v2 M12 19v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M3 12h2 M19 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  moon: 'M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12z',
 };
 
 function Icon({ name, className = '' }) {
@@ -42,6 +46,7 @@ export default function Layout() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
+  const { mode, toggleMode } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState('');
   const name = user?.name || 'Your account';
@@ -62,8 +67,7 @@ export default function Layout() {
     <div className="app-shell">
       <aside className={`app-sidebar${sidebarOpen ? ' is-open' : ''}`} aria-label="Main navigation">
         <NavLink to="/dashboard" className="brand-lockup" onClick={closeSidebar}>
-          <span className="brand-mark">AI</span>
-          <span><span className="brand-name">CareerPilot</span><span className="brand-caption">SMART JOB SEARCH</span></span>
+          <img src={careerPilotLogo} alt="CareerPilot — Your AI Job Finder" />
         </NavLink>
 
         <div className="sidebar-section-label">WORKSPACE</div>
@@ -114,6 +118,17 @@ export default function Layout() {
             <kbd>Enter</kbd>
           </form>
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
+              aria-pressed={mode === 'dark'}
+              onClick={toggleMode}
+            >
+              <Icon name={mode === 'dark' ? 'sun' : 'moon'} />
+              <span>{mode === 'dark' ? 'Dark' : 'Light'}</span>
+            </button>
             <NavLink to="/notifications" className="icon-button" aria-label="Notifications" title="Notifications">
               <Icon name="notifications" />
             </NavLink>

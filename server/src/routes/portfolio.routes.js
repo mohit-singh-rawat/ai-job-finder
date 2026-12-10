@@ -1,10 +1,17 @@
 import { Router } from 'express';
+import fs from 'node:fs/promises';
 import multer from 'multer';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { CandidateProfile, Resume } from '../models/index.js';
 import { ah, validate, requireAuth, validId, HttpError } from '../middleware/index.js';
-import { detectType, extractText, removeFile } from '../services/resume/resume.service.js';
+import {
+  detectType,
+  extractText,
+  removeFile,
+  resolveResumePdfPath,
+  storeResumePdf,
+} from '../services/resume/resume.service.js';
 import * as ai from '../services/ai/ai.service.js';
 import { searchConfiguredFeedJobs } from '../services/ai/profile-job-search.service.js';
 
@@ -94,14 +101,22 @@ r.post('/upload', upload.single('resume'), validate(z.object({ provider: z.enum(
 
   const p = await saveAnalysisToProfile(req.user, analysis.data);
 
-  const doc = await Resume.create({
-    userId: req.user._id,
-    fileName: req.file.originalname.slice(0, 200),
-    mimeType: t.mime,
-    fileSize: req.file.size,
-    analysisStatus: 'analyzed',
-    aiProvider: analysis.provider,
-  });
+  const storageKey = t.ext === 'pdf' ? await storeResumePdf(req.file.buffer) : undefined;
+  let doc;
+  try {
+    doc = await Resume.create({
+      userId: req.user._id,
+      fileName: req.file.originalname.slice(0, 200),
+      storageKey,
+      mimeType: t.mime,
+      fileSize: req.file.size,
+      analysisStatus: 'analyzed',
+      aiProvider: analysis.provider,
+    });
+  } catch (error) {
+    if (storageKey) await removeFile(storageKey);
+    throw error;
+  }
   const old = await Resume.find({ userId: req.user._id, _id: { $ne: doc._id } }).select('+storageKey');
   for (const previous of old) {
     await removeFile(previous.storageKey);
@@ -114,7 +129,10 @@ r.post('/upload', upload.single('resume'), validate(z.object({ provider: z.enum(
       ? 'Resume analyzed and saved. Free job discovery is running in the background; results will appear in Jobs shortly.'
       : 'Resume analyzed and saved. A free job discovery run is already in progress; check Jobs shortly.',
   };
-  res.status(201).json({ resume: doc, profile: p, provider: analysis.provider, jobSearch });
+  const resumeResponse = doc.toObject();
+  delete resumeResponse.storageKey;
+  delete resumeResponse.extractedText;
+  res.status(201).json({ resume: resumeResponse, profile: p, provider: analysis.provider, jobSearch });
 }));
 
 r.get('/', ah(async (req, res) => {
@@ -127,6 +145,31 @@ r.get('/', ah(async (req, res) => {
 r.get('/resume', ah(async (req, res) => res.json({
   resume: await Resume.findOne({ userId: req.user._id }).select('fileName mimeType fileSize analysisStatus aiProvider uploadedAt').sort({ uploadedAt: -1 }),
 })));
+
+r.get('/resume/file', ah(async (req, res) => {
+  const resume = await Resume.findOne({ userId: req.user._id }).select('+storageKey').sort({ uploadedAt: -1 });
+  if (!resume || resume.mimeType !== 'application/pdf' || !resume.storageKey) {
+    throw new HttpError(404, 'No stored PDF resume is available. Upload the PDF again to preview it.');
+  }
+
+  let contents;
+  try {
+    contents = await fs.readFile(resolveResumePdfPath(resume.storageKey));
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      throw new HttpError(404, 'The saved PDF file is missing. Upload the PDF again to preview it.');
+    }
+    throw error;
+  }
+
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Length': contents.length,
+    'Content-Disposition': 'inline; filename="resume.pdf"',
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+  }).send(contents);
+}));
 
 r.post('/analyze', validate(z.object({ provider: z.enum(['claude', 'gemini']).optional() })), ah(async (req, res) => {
   const resume = await Resume.findOne({ userId: req.user._id }).select('+extractedText').sort({ uploadedAt: -1 });

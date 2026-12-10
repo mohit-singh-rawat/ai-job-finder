@@ -18,6 +18,8 @@ export function safeProviderError(name, error) {
   else if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') message = `${name} request timed out`;
   else message = `${name} request failed due to a network or response error`;
   const safeError = new Error(message);
+  if (error?.code) safeError.code = error.code;
+  if (status) safeError.status = status;
   safeError.providerSafe = true;
   return safeError;
 }
