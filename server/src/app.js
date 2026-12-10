@@ -10,7 +10,10 @@ import { notFound, errorHandler } from './middleware/index.js';
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL.split(',').map((s) => s.trim()) }));
+const corsOrigins = [...env.CLIENT_URL.split(','), ...env.CORS_ORIGINS.split(',')]
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: corsOrigins }));
 app.use(express.json({ limit: '1mb' }));
 app.use(mongoSanitize());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 600 }));
